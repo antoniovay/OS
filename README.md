@@ -6,6 +6,8 @@
 
 ### Лабораторная 1
 
+Скачайте файл lab1.c.
+
 Откройте терминал в папке с lab1.c и введите:
 ```bash
 cc -Wall -Wextra -pthread lab1.c -o lab1
@@ -18,7 +20,9 @@ cc -Wall -Wextra -pthread lab1.c -o lab1
 
 ### Лабораторная 2
 
-Откройте терминал в папке с lab1.c и введите:
+Скачайте файл lab2.c.
+
+Откройте терминал в папке с lab2.c и введите:
 ```bash
 cc -Wall -Wextra lab2.c -o lab2
 ./lab2 5555
@@ -48,6 +52,8 @@ kill -HUP <PID>
 
 ### Лабораторная 3
 
+Скачайте файлы из папки lab3.
+
 Установите виртуальную машину с Ubuntu (transfer нужно запускать из той папки, куда были скачаны tsulab.c и Makefile):
 
 ```bash
@@ -73,7 +79,7 @@ sudo apt install -y build-essential linux-headers-$(uname -r)
 make
 ```
 
-Появится `tsulab.ko`.
+Должен появиться `tsulab.ko`.
 
 Загрузите и проверьте:
 
@@ -83,7 +89,7 @@ sudo dmesg | tail
 cat /proc/tsulab
 ```
 
-В `dmesg` должна быть строка `Welcome to the Tomsk State University`, а `cat` покажет, сколько секунд осталось до сессии.
+В `dmesg` должна быть строка `Welcome to the Tomsk State University`, а `cat` должен показать, сколько секунд осталось до сессии.
 
 Выгрузите и снова проверьте:
 
@@ -93,4 +99,4 @@ sudo dmesg | tail
 ls /proc/tsulab
 ```
 
-В `dmesg` появится `Tomsk State University forever!`, а `ls` напишет, что файла уже нет.
+В `dmesg` должно появиться `Tomsk State University forever!`, а `ls` должен написать, что файла уже нет.
