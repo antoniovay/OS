@@ -45,3 +45,52 @@ kill -HUP <PID>
 Пример вывода сервера:
 
 <img width="468" height="163" alt="2" src="https://github.com/user-attachments/assets/f081c924-3ffe-44a9-9e70-491533267895" />
+
+### Лабораторная 3
+
+Установите виртуальную машину с Ubuntu (transfer нужно запускать из той папки, куда были скачаны tsulab.c и Makefile):
+
+```bash
+brew install --cask multipass
+multipass launch --name lab3
+multipass transfer tsulab.c lab3:/home/ubuntu/
+multipass transfer Makefile lab3:/home/ubuntu/
+multipass shell lab3
+```
+
+#### Далее внутри Ubuntu
+
+Поставьте инструменты и заголовки ядра:
+
+```bash
+sudo apt update
+sudo apt install -y build-essential linux-headers-$(uname -r)
+```
+
+Соберите (в той папке, где лежат файлы):
+
+```bash
+make
+```
+
+Появится `tsulab.ko`.
+
+Загрузите и проверьте:
+
+```bash
+sudo insmod tsulab.ko
+sudo dmesg | tail
+cat /proc/tsulab
+```
+
+В `dmesg` должна быть строка `Welcome to the Tomsk State University`, а `cat` покажет, сколько секунд осталось до сессии.
+
+Выгрузите и снова проверьте:
+
+```bash
+sudo rmmod tsulab
+sudo dmesg | tail
+ls /proc/tsulab
+```
+
+В `dmesg` появится `Tomsk State University forever!`, а `ls` напишет, что файла уже нет.
