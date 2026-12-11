@@ -56,8 +56,7 @@ static struct proc_dir_entry *proc_file;
 static DEFINE_MUTEX(items_lock);
 static LIST_HEAD(items);
 
-static unsigned int lab_random(unsigned int range)
-{
+static unsigned int lab_random(unsigned int range) {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 18, 0)
     return get_random_u32() % range;
 #else
@@ -65,8 +64,7 @@ static unsigned int lab_random(unsigned int range)
 #endif
 }
 
-static void lab_work_handler(struct work_struct *work)
-{
+static void lab_work_handler(struct work_struct *work) {
     struct lab_work *item = container_of(work, struct lab_work, work);
     unsigned int stage;
 
@@ -80,12 +78,10 @@ static void lab_work_handler(struct work_struct *work)
             mutex_lock(&items_lock);
             item->state = LAB_CANCELLED;
             mutex_unlock(&items_lock);
-            pr_info("tsulab: work %u cancelled after %u of %u stages\n",
-                    item->id, stage, item->stages);
+            pr_info("tsulab: work %u cancelled after %u of %u stages\n", item->id, stage, item->stages);
             return;
         }
-        pr_info("tsulab: work %u: stage %u of %u\n",
-                item->id, stage + 1, item->stages);
+        pr_info("tsulab: work %u: stage %u of %u\n", item->id, stage + 1, item->stages);
         msleep(STAGE_MS);
         mutex_lock(&items_lock);
         item->completed = stage + 1;
@@ -98,14 +94,12 @@ static void lab_work_handler(struct work_struct *work)
     pr_info("tsulab: work %u finished\n", item->id);
 }
 
-static int lab_show(struct seq_file *file, void *unused)
-{
+static int lab_show(struct seq_file *file, void *unused) {
     struct lab_work *item;
     unsigned int counts[5] = { 0 };
     time64_t diff;
 
-    diff = mktime64(SESSION_YEAR, SESSION_MONTH, SESSION_DAY, 0, 0, 0)
-           - TOMSK_UTC_OFFSET - ktime_get_real_seconds();
+    diff = mktime64(SESSION_YEAR, SESSION_MONTH, SESSION_DAY, 0, 0, 0) - TOMSK_UTC_OFFSET - ktime_get_real_seconds();
     if (diff > 0)
         seq_printf(file, "Seconds until the session: %lld\n", (long long)diff);
     else
@@ -115,17 +109,14 @@ static int lab_show(struct seq_file *file, void *unused)
     list_for_each_entry(item, &items, node)
         counts[item->state]++;
     seq_printf(file, "created: %u\nqueued: %u\nrunning: %u\ndone: %u\ncancelled: %u\n",
-               counts[LAB_CREATED], counts[LAB_QUEUED], counts[LAB_RUNNING],
-               counts[LAB_DONE], counts[LAB_CANCELLED]);
+               counts[LAB_CREATED], counts[LAB_QUEUED], counts[LAB_RUNNING], counts[LAB_DONE], counts[LAB_CANCELLED]);
     list_for_each_entry(item, &items, node)
-        seq_printf(file, "work %u: %s, %u of %u stages\n",
-                   item->id, state_names[item->state], item->completed, item->stages);
+        seq_printf(file, "work %u: %s, %u of %u stages\n", item->id, state_names[item->state], item->completed, item->stages);
     mutex_unlock(&items_lock);
     return 0;
 }
 
-static int lab_open(struct inode *inode, struct file *file)
-{
+static int lab_open(struct inode *inode, struct file *file) {
     return single_open(file, lab_show, NULL);
 }
 
@@ -136,8 +127,7 @@ static const struct proc_ops lab_proc_ops = {
     .proc_release = single_release,
 };
 
-static void lab_shutdown(void)
-{
+static void lab_shutdown(void) {
     struct lab_work *item, *tmp;
     unsigned int done = 0, cancelled = 0;
 
@@ -174,8 +164,7 @@ static void lab_shutdown(void)
     pr_info("tsulab: all works finished or cancelled: done=%u cancelled=%u\n", done, cancelled);
 }
 
-static int __init tsulab_init(void)
-{
+static int __init tsulab_init(void) {
     unsigned int count, max_active, i;
     struct lab_work *item;
     int ret = -ENOMEM;
@@ -226,8 +215,7 @@ fail:
     return ret;
 }
 
-static void __exit tsulab_exit(void)
-{
+static void __exit tsulab_exit(void) {
     lab_shutdown();
     pr_info("Tomsk State University forever!\n");
 }

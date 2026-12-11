@@ -100,3 +100,126 @@ ls /proc/tsulab
 ```
 
 В `dmesg` должно появиться `Tomsk State University forever!`, а `ls` должен написать, что файла уже нет.
+
+### Лабораторная 4
+
+**Подготовка**
+
+Скачайте файлы из папки lab4.
+
+Установите Multipass на компьютер:
+
+```bash
+brew install --cask multipass
+```
+
+Проверьте установку:
+
+```bash
+multipass version
+```
+
+Создайте виртуальную машины с Ubuntu:
+
+```bash
+multipass launch 24.04 --name lab4 --cpus 2 --memory 2G --disk 10G
+```
+
+При первом запуске скачается образ (подождите несколько минут).
+
+Проверьте, что машина работает:
+
+```bash
+multipass list
+```
+
+В колонке State должно быть написано Running. Имя lab4 можно выбрать любое, дальше везде подставляйте своё.
+
+Подготовьте ВМ, один раз зайди в ВМ и поставьте инструменты сборки и заголовки ядра:
+
+```bash
+multipass shell lab4
+sudo apt update
+sudo apt install -y build-essential linux-headers-$(uname -r)
+```
+
+Выйти из ВМ можно командой `exit`. Если apt обновит ядро, перезапустите машину командой `multipass restart lab4`, чтобы запущенное ядро совпадало с заголовками.
+
+Передайте файлы на ВМ: в терминале выполните:
+
+```bash
+multipass exec lab4 -- mkdir -p /home/ubuntu/lab4
+multipass transfer tsulab.c lab4:/home/ubuntu/lab4/
+multipass transfer Makefile lab4:/home/ubuntu/lab4/
+```
+
+Далее соберите:
+
+```bash
+multipass shell lab4
+cd ~/lab4
+make
+ls
+```
+
+В списке должен появиться файл tsulab.ko. 
+
+Если нужно собрать заново: `make clean && make`.
+
+**Проверка**
+
+Выполните проверку модуля, все команды в ВМ, в папке lab4.
+
+#### Сценарий 1. Все работы выполняются до конца:
+
+```bash
+sudo dmesg -C
+sudo insmod tsulab.ko
+cat /proc/tsulab
+sleep 25
+cat /proc/tsulab
+sudo rmmod tsulab
+sudo dmesg
+```
+
+В конце должно быть done=<число работ> и cancelled=0. Сообщения `Welcome to the Tomsk State University` и `Tomsk State University forever!` должны стоять первой и последней строкой.
+
+#### Сценарий 2. Отмена посреди работы:
+
+```bash
+sudo dmesg -C
+sudo insmod tsulab.ko
+sleep 3
+sudo rmmod tsulab
+sudo dmesg
+```
+
+В логе должны быть строки `cancelled after ...`, а в итоговой строке `done` и `cancelled` должны дать в сумме число работ.
+
+#### Сценарий 3. Выгрузка сразу после загрузки:
+
+```bash
+sudo dmesg -C
+sudo insmod tsulab.ko
+sudo rmmod tsulab
+sudo dmesg
+```
+
+Здесь должно быть done=0 и все работы отменены.
+
+**Остановка и удаление ВМ**
+
+Остановите машину, когда закончите:
+
+```bash
+multipass stop lab4
+```
+
+Если понадобится включить снова: `multipass start lab4`.
+
+Полностью удалить:
+
+```bash
+multipass delete lab4
+multipass purge
+```
